@@ -1,0 +1,516 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book — AP AutoGlow</title>
+  <meta name="description" content="Book your mobile car detail in Whitby, Durham Region. Online booking, call, or email." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black:    #080808;
+      --gold:     #C9A84C;
+      --gold-bright: #e0b95a;
+      --off-white:#F0EBE1;
+      --surface:  #0f0f0f;
+      --border:   rgba(201,168,76,0.15);
+      --text-dim: rgba(240,235,225,0.45);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black);
+      color: var(--off-white);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: -50%; width: 200%; height: 200%;
+      pointer-events: none; z-index: 9998; opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      animation: grainShift 8s steps(10) infinite;
+    }
+    @keyframes grainShift {
+      0%{transform:translate(0,0)}10%{transform:translate(-5%,-10%)}20%{transform:translate(-15%,5%)}
+      30%{transform:translate(7%,-25%)}40%{transform:translate(-5%,25%)}50%{transform:translate(-15%,10%)}
+      60%{transform:translate(15%,0%)}70%{transform:translate(0%,15%)}80%{transform:translate(3%,35%)}
+      90%{transform:translate(-10%,10%)}100%{transform:translate(0,0)}
+    }
+    #cursor { position:fixed; width:7px; height:7px; background:var(--gold); border-radius:50%; pointer-events:none; z-index:99999; transform:translate(-50%,-50%); transition:opacity .15s; }
+    #cursor-ring { position:fixed; width:28px; height:28px; border:1px solid rgba(201,168,76,0.4); border-radius:50%; pointer-events:none; z-index:99998; transform:translate(-50%,-50%); transition:width .22s,height .22s,border-color .22s; }
+    #cursor.hovering { opacity:0; }
+    #cursor-ring.hovering { width:48px; height:48px; border-color:rgba(201,168,76,0.65); }
+    @media (hover:none) { #cursor,#cursor-ring{display:none} body{cursor:auto} }
+
+    /* Nav */
+    #nav {
+      position: fixed; top:0; left:0; right:0; z-index:100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 24px 48px;
+      background: rgba(8,8,8,0.92); -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family:'Bebas Neue',sans-serif; font-size:1.45rem; letter-spacing:0.18em; color:var(--gold); text-decoration:none; }
+    .nav-links { display:flex; align-items:center; gap:36px; list-style:none; }
+    .nav-links a { font-family:'Outfit',sans-serif; font-size:0.7rem; font-weight:400; letter-spacing:0.2em; text-transform:uppercase; color:var(--off-white); text-decoration:none; opacity:0.6; transition:opacity .2s,color .2s; }
+    .nav-links a:hover,.nav-links a.active { opacity:1; color:var(--gold); }
+    .nav-book { font-family:'Outfit',sans-serif; font-size:0.68rem; font-weight:500; letter-spacing:0.18em; text-transform:uppercase; color:var(--black); background:var(--gold); padding:10px 22px; text-decoration:none; transition:background .2s; }
+    .nav-book:hover { background:var(--gold-bright); }
+    .nav-hamburger { display:none; flex-direction:column; gap:5px; cursor:none; background:none; border:none; padding:4px; }
+    .nav-hamburger span { display:block; width:20px; height:1px; background:var(--off-white); transition:transform 0.3s,opacity 0.3s; }
+    .nav-hamburger.open span:nth-child(1) { transform:translateY(6px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity:0; }
+    .nav-hamburger.open span:nth-child(3) { transform:translateY(-6px) rotate(-45deg); }
+    .mobile-nav { position:fixed; inset:0; background:rgba(8,8,8,0.97); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); z-index:101; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:32px; opacity:0; visibility:hidden; transition:opacity 0.35s,visibility 0.35s; }
+    .mobile-nav.open { opacity:1; visibility:visible; }
+    .mobile-nav a { font-family:'Bebas Neue',sans-serif; font-size:3rem; letter-spacing:0.2em; color:var(--off-white); text-decoration:none; transition:color 0.2s; }
+    .mobile-nav a:hover { color:var(--gold); }
+    .mobile-nav .mobile-book { font-family:'Outfit',sans-serif; font-size:0.72rem; font-weight:500; letter-spacing:0.22em; text-transform:uppercase; color:var(--black); background:var(--gold); padding:14px 40px; margin-top:8px; }
+
+    /* Page hero */
+    .page-hero {
+      padding: 160px 0 80px;
+      background: var(--black);
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+      text-align: center;
+    }
+    .page-hero::before {
+      content: '';
+      position: absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+      width: 700px; height: 700px;
+      background: radial-gradient(ellipse, rgba(201,168,76,0.06) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .page-hero-inner { max-width:1200px; margin:0 auto; padding:0 48px; }
+    .page-label { font-family:'Outfit',sans-serif; font-size:0.65rem; font-weight:400; letter-spacing:0.35em; text-transform:uppercase; color:var(--text-dim); margin-bottom:16px; opacity:0.75; }
+    .page-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(3rem,7vw,6.5rem); letter-spacing:0.08em; color:var(--off-white); line-height:1; margin-bottom:24px; }
+    .page-subtitle { font-family:'Outfit',sans-serif; font-size:1rem; font-weight:300; color:var(--text-dim); line-height:1.7; max-width:480px; margin:0 auto; }
+
+    .section-inner { max-width:1200px; margin:0 auto; padding:0 48px; }
+    section { position:relative; }
+
+    /* Primary CTA */
+    #book-cta {
+      padding: 60px 0 100px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .book-main-btn {
+      display: inline-block;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1rem, 2vw, 1.4rem);
+      letter-spacing: 0.25em;
+      color: var(--black);
+      background: var(--gold);
+      padding: 24px 72px;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      transition: background .2s, transform .25s;
+    }
+    .book-main-btn:hover { background: var(--gold-bright); transform: translateY(-3px); }
+    .book-main-btn::after {
+      content: '';
+      position: absolute; inset:0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.5s ease;
+    }
+    .book-main-btn:hover::after { transform: translateX(100%); }
+
+    .book-note {
+      margin-top: 20px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 300;
+      color: var(--text-dim);
+      letter-spacing: 0.08em;
+    }
+
+    /* Contact cards */
+    #contact {
+      padding: 100px 0;
+      background: var(--black);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-label { font-family:'Outfit',sans-serif; font-size:0.65rem; font-weight:400; letter-spacing:0.35em; text-transform:uppercase; color:var(--text-dim); margin-bottom:12px; opacity:0.75; }
+    .section-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(2rem,4vw,3.5rem); letter-spacing:0.08em; color:var(--off-white); line-height:1.05; margin-bottom:56px; }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      background: var(--border);
+    }
+
+    .contact-card {
+      background: var(--surface);
+      padding: 52px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: background .3s;
+      text-decoration: none;
+    }
+    .contact-card:hover { background: #131313; }
+
+    .contact-card-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 400;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.65;
+    }
+
+    .contact-card-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      letter-spacing: 0.06em;
+      color: var(--off-white);
+      line-height: 1;
+    }
+
+    .contact-card-sub {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 300;
+      color: var(--text-dim);
+    }
+
+    .contact-card-arrow {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      color: var(--gold);
+      margin-top: auto;
+      opacity: 0.5;
+      transition: opacity .2s, transform .2s;
+    }
+    .contact-card:hover .contact-card-arrow { opacity: 1; transform: translateX(6px); }
+
+    /* How it works */
+    #how {
+      padding: 100px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-left: 1px solid var(--border);
+      margin-top: 56px;
+    }
+
+    .step {
+      padding: 48px 36px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .step-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      opacity: 0.15;
+      line-height: 1;
+    }
+
+    .step-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--off-white);
+      line-height: 1.3;
+    }
+
+    .step-desc {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 300;
+      color: var(--text-dim);
+      line-height: 1.75;
+    }
+
+    /* Policy */
+    #policy {
+      padding: 80px 0;
+      background: var(--black);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .policy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      margin-top: 48px;
+    }
+
+    .policy-item-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--off-white);
+      margin-bottom: 10px;
+    }
+
+    .policy-item-text {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 300;
+      color: var(--text-dim);
+      line-height: 1.75;
+    }
+
+    /* Footer */
+    footer { background:#060606; border-top:1px solid var(--border); padding:72px 0 40px; }
+    .footer-top { display:grid; grid-template-columns:2fr 1fr 1fr 1.5fr; gap:48px; padding-bottom:56px; border-bottom:1px solid var(--border); }
+    .footer-brand-name { font-family:'Bebas Neue',sans-serif; font-size:1.6rem; letter-spacing:0.18em; color:var(--gold); margin-bottom:10px; }
+    .footer-brand-tag { font-family:'Outfit',sans-serif; font-size:0.62rem; font-weight:300; letter-spacing:0.28em; color:var(--text-dim); text-transform:uppercase; margin-bottom:20px; }
+    .footer-brand-desc { font-family:'Outfit',sans-serif; font-size:0.72rem; font-weight:300; color:var(--text-dim); line-height:1.75; max-width:240px; }
+    .footer-col-title { font-family:'Outfit',sans-serif; font-size:0.6rem; font-weight:500; letter-spacing:0.28em; text-transform:uppercase; color:var(--gold); opacity:0.65; margin-bottom:18px; }
+    .footer-links { list-style:none; display:flex; flex-direction:column; gap:12px; }
+    .footer-links a { font-family:'Outfit',sans-serif; font-size:0.72rem; font-weight:300; color:var(--text-dim); text-decoration:none; transition:color .2s; }
+    .footer-links a:hover { color:var(--off-white); }
+    .footer-contact-label { font-family:'Outfit',sans-serif; font-size:0.58rem; font-weight:400; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); opacity:0.55; display:block; margin-bottom:4px; }
+    .footer-contact-value { font-family:'Outfit',sans-serif; font-size:0.72rem; font-weight:300; color:var(--text-dim); text-decoration:none; display:block; margin-bottom:14px; transition:color .2s; }
+    .footer-contact-value:hover { color:var(--off-white); }
+    .footer-hours { font-family:'Outfit',sans-serif; font-size:0.68rem; font-weight:300; color:var(--text-dim); line-height:1.9; }
+    .footer-bottom { display:flex; align-items:center; justify-content:space-between; padding-top:28px; }
+    .footer-copy { font-family:'Outfit',sans-serif; font-size:0.62rem; letter-spacing:0.08em; color:var(--text-dim); opacity:0.5; }
+    .footer-socials { display:flex; gap:20px; }
+    .footer-socials a { font-family:'Outfit',sans-serif; font-size:0.62rem; font-weight:400; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); text-decoration:none; opacity:0.5; transition:opacity .2s,color .2s; }
+    .footer-socials a:hover { opacity:1; color:var(--gold); }
+
+    .reveal { opacity:0; transform:translateY(28px); }
+
+    @media (max-width:900px) {
+      #nav { padding:20px 24px; }
+      .nav-links,.nav-book { display:none; }
+      .nav-hamburger { display:flex; }
+      .section-inner,.page-hero-inner { padding:0 24px; }
+      .contact-grid { grid-template-columns:1fr; }
+      .steps { grid-template-columns:1fr; }
+      .policy-grid { grid-template-columns:1fr; }
+      .footer-top { grid-template-columns:1fr 1fr; gap:36px; }
+      .footer-bottom { flex-direction:column; gap:14px; text-align:center; }
+    }
+    @media (max-width:600px) {
+      .footer-top { grid-template-columns:1fr; }
+      .page-hero { padding: 120px 0 60px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <div class="mobile-nav" id="mobileNav">
+    <a href="services.html">Services</a>
+    <a href="booking.html">Booking</a>
+    <a href="about.html">About</a>
+    <a href="https://apautoglow.setmore.com/book" target="_blank" rel="noopener noreferrer" class="mobile-book">Book Now</a>
+  </div>
+
+  <nav id="nav" aria-label="Main">
+    <a href="index.html" class="nav-logo">AP AutoGlow</a>
+    <ul class="nav-links">
+      <li><a href="services.html">Services</a></li>
+      <li><a href="booking.html" class="active">Booking</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <a href="https://apautoglow.setmore.com/book" target="_blank" rel="noopener noreferrer" class="nav-book">Book Now</a>
+    <button class="nav-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </nav>
+
+  <main>
+
+  <!-- Hero -->
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <div class="page-label">Get Started</div>
+      <h1 class="page-title">Book Your Detail</h1>
+      <p class="page-subtitle">Select a service, pick a time, and we come to you. It's that simple.</p>
+    </div>
+  </div>
+
+  <!-- Primary CTA -->
+  <section id="book-cta">
+    <div class="section-inner" style="text-align:center">
+      <a href="https://apautoglow.setmore.com/book" target="_blank" rel="noopener noreferrer" class="book-main-btn reveal">Book Online Now</a>
+      <p class="book-note reveal">Opens our booking platform — choose your service, date &amp; time</p>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <div class="section-inner">
+      <div class="section-label">Prefer to Reach Out?</div>
+      <h2 class="section-title reveal">Contact Us Directly</h2>
+      <div class="contact-grid">
+        <a href="tel:+16478719929" class="contact-card reveal">
+          <div class="contact-card-label">Call Us</div>
+          <div class="contact-card-value">+1 647 871 9929</div>
+          <div class="contact-card-sub">Click to call on mobile</div>
+          <div class="contact-card-arrow">→</div>
+        </a>
+        <a href="mailto:apcardetailing24@gmail.com" class="contact-card reveal">
+          <div class="contact-card-label">Email Us</div>
+          <div class="contact-card-value">apcardetailing24@gmail.com</div>
+          <div class="contact-card-sub">We'll respond promptly</div>
+          <div class="contact-card-arrow">→</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how">
+    <div class="section-inner">
+      <div class="section-label">The Process</div>
+      <h2 class="section-title reveal">What to Expect</h2>
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-num">01</div>
+          <div class="step-title">Book Your Appointment</div>
+          <div class="step-desc">Choose your vehicle type and service through our online booking platform, or call us directly. Pick a date and time that works for you.</div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">02</div>
+          <div class="step-title">We Come to You</div>
+          <div class="step-desc">Our team arrives at your location in Whitby or surrounding Durham Region with everything needed. No drop-offs, no waiting rooms.</div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">03</div>
+          <div class="step-title">Showroom Result</div>
+          <div class="step-desc">We complete your detail by hand with full attention to every surface. You walk away with a car that looks and feels brand new.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Policy -->
+  <section id="policy">
+    <div class="section-inner">
+      <div class="section-label">Good to Know</div>
+      <h2 class="section-title reveal">Policies &amp; Info</h2>
+      <div class="policy-grid">
+        <div class="reveal">
+          <div class="policy-item-title">Cancellation &amp; Rescheduling</div>
+          <div class="policy-item-text">We ask for at least 24 hours notice to reschedule or cancel your appointment. This helps us keep our schedule running smoothly for all clients.</div>
+        </div>
+        <div class="reveal">
+          <div class="policy-item-title">Service Area</div>
+          <div class="policy-item-text">We serve Whitby and the surrounding Durham Region, including Oshawa, Ajax, and Pickering. Not sure if we cover your area? Give us a call.</div>
+        </div>
+        <div class="reveal">
+          <div class="policy-item-title">What We Need From You</div>
+          <div class="policy-item-text">Access to the vehicle and a nearby water source (for some services). We bring all our own supplies and equipment.</div>
+        </div>
+        <div class="reveal">
+          <div class="policy-item-title">Payment</div>
+          <div class="policy-item-text">Payment is accepted on the day of service. We accept cash and e-transfer. Payment details will be confirmed at booking.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="section-inner">
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand-name">AP AutoGlow</div>
+          <div class="footer-brand-tag">Passion · Precision · Perfection</div>
+          <p class="footer-brand-desc">Premium mobile car detailing serving Whitby and the Durham Region.</p>
+        </div>
+        <div>
+          <div class="footer-col-title">Navigate</div>
+          <ul class="footer-links">
+            <li><a href="services.html">Services</a></li>
+            <li><a href="booking.html">Booking</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="https://apautoglow.setmore.com/book" target="_blank" rel="noopener noreferrer">Book Now</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">Hours</div>
+          <div class="footer-hours">Mon – Fri<br>3:00 PM – 8:30 PM<br><br>Sat – Sun<br>10:00 AM – 8:30 PM</div>
+        </div>
+        <div>
+          <div class="footer-col-title">Contact</div>
+          <span class="footer-contact-label">Phone</span>
+          <a href="tel:+16478719929" class="footer-contact-value">+1 647 871 9929</a>
+          <span class="footer-contact-label">Email</span>
+          <a href="mailto:apcardetailing24@gmail.com" class="footer-contact-value">apcardetailing24@gmail.com</a>
+          <span class="footer-contact-label">Service Area</span>
+          <span class="footer-contact-value">Whitby &amp; Durham Region, ON</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="footer-copy">© 2026 AP AutoGlow. All rights reserved.</span>
+        <div class="footer-socials">
+          <a href="https://instagram.com/ap.autoglow" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://tiktok.com/@ap.car.detailing" target="_blank" rel="noopener noreferrer">TikTok</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray('.reveal').forEach((el, i) => {
+      gsap.to(el, { opacity:1, y:0, duration:0.85, ease:'power2.out', delay:(i%3)*0.07,
+        scrollTrigger: { trigger:el, start:'top 88%', toggleActions:'play none none none' }
+      });
+    });
+    const cursorDot = document.getElementById('cursor');
+    const cursorRing = document.getElementById('cursor-ring');
+    let mx=-100,my=-100,rx=-100,ry=-100;
+    document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursorDot.style.left=mx+'px'; cursorDot.style.top=my+'px'; });
+    (function loop(){ rx+=(mx-rx)*0.14; ry+=(my-ry)*0.14; cursorRing.style.left=rx+'px'; cursorRing.style.top=ry+'px'; requestAnimationFrame(loop); })();
+    document.querySelectorAll('a,button,.contact-card,.step').forEach(el => {
+      el.addEventListener('mouseenter',()=>{ cursorDot.classList.add('hovering'); cursorRing.classList.add('hovering'); });
+      el.addEventListener('mouseleave',()=>{ cursorDot.classList.remove('hovering'); cursorRing.classList.remove('hovering'); });
+    });
+
+    const hamburger = document.querySelector('.nav-hamburger');
+    const mobileNav = document.getElementById('mobileNav');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileNav.classList.toggle('open');
+      document.body.style.overflow = mobileNav.classList.contains('open') ? 'hidden' : '';
+    });
+    mobileNav.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => { hamburger.classList.remove('open'); mobileNav.classList.remove('open'); document.body.style.overflow = ''; });
+    });
+  </script>
+</body>
+</html>
+
+
+
+

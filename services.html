@@ -1,0 +1,906 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Services — AP AutoGlow</title>
+  <meta name="description" content="Full interior and exterior car detailing services in Whitby, Durham Region. View pricing, durations, and add-ons." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:    #080808;
+      --gold:     #C9A84C;
+      --gold-bright: #e0b95a;
+      --off-white:#F0EBE1;
+      --surface:  #0f0f0f;
+      --border:   rgba(201,168,76,0.15);
+      --text-dim: rgba(240,235,225,0.45);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--off-white);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: -50%;
+      width: 200%; height: 200%;
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      animation: grainShift 8s steps(10) infinite;
+    }
+
+    @keyframes grainShift {
+      0%  { transform: translate(0,0); }
+      10% { transform: translate(-5%,-10%); }
+      20% { transform: translate(-15%,5%); }
+      30% { transform: translate(7%,-25%); }
+      40% { transform: translate(-5%,25%); }
+      50% { transform: translate(-15%,10%); }
+      60% { transform: translate(15%,0%); }
+      70% { transform: translate(0%,15%); }
+      80% { transform: translate(3%,35%); }
+      90% { transform: translate(-10%,10%); }
+     100% { transform: translate(0,0); }
+    }
+
+    #cursor {
+      position: fixed;
+      width: 7px; height: 7px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%,-50%);
+      transition: width .2s, height .2s, opacity .2s;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 28px; height: 28px;
+      border: 1px solid rgba(201,168,76,0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99998;
+      transform: translate(-50%,-50%);
+      transition: width .22s, height .22s, border-color .22s;
+    }
+    #cursor.hovering { width: 0; height: 0; opacity: 0; }
+    #cursor-ring.hovering { width: 48px; height: 48px; border-color: rgba(201,168,76,0.65); }
+    @media (hover: none) { #cursor, #cursor-ring { display: none; } body { cursor: auto; } }
+
+    /* ── Nav ── */
+    #nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 48px;
+      background: rgba(8,8,8,0.92);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.45rem;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--off-white);
+      text-decoration: none;
+      opacity: 0.6;
+      transition: opacity .2s, color .2s;
+    }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--gold); }
+    .nav-book {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--black);
+      background: var(--gold);
+      padding: 10px 22px;
+      text-decoration: none;
+      transition: background .2s;
+    }
+    .nav-book:hover { background: var(--gold-bright); }
+    .nav-hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; background: none; border: none; padding: 4px; }
+    .nav-hamburger span { display: block; width: 20px; height: 1px; background: var(--off-white); transition: transform 0.3s, opacity 0.3s; }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+    .mobile-nav { position:fixed; inset:0; background:rgba(8,8,8,0.97); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); z-index:101; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:32px; opacity:0; visibility:hidden; transition:opacity 0.35s,visibility 0.35s; }
+    .mobile-nav.open { opacity:1; visibility:visible; }
+    .mobile-nav a { font-family:'Bebas Neue',sans-serif; font-size:3rem; letter-spacing:0.2em; color:var(--off-white); text-decoration:none; transition:color 0.2s; }
+    .mobile-nav a:hover { color:var(--gold); }
+    .mobile-nav .mobile-book { font-family:'Outfit',sans-serif; font-size:0.72rem; font-weight:500; letter-spacing:0.22em; text-transform:uppercase; color:var(--black); background:var(--gold); padding:14px 40px; margin-top:8px; }
+
+    /* ── Page Hero ── */
+    .page-hero {
+      padding: 160px 0 80px;
+      background: var(--black);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-hero::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(ellipse at center, rgba(201,168,76,0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .page-hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 48px;
+    }
+
+    .page-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+      opacity: 0.75;
+    }
+
+    .page-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 7vw, 6.5rem);
+      letter-spacing: 0.08em;
+      color: var(--off-white);
+      line-height: 1;
+      margin-bottom: 24px;
+    }
+
+    .page-subtitle {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 300;
+      color: var(--text-dim);
+      max-width: 480px;
+      line-height: 1.7;
+    }
+
+    /* ── Shared ── */
+    .section-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 48px;
+    }
+
+    section { position: relative; }
+
+    .section-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+      opacity: 0.75;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      letter-spacing: 0.08em;
+      color: var(--off-white);
+      line-height: 1.05;
+      margin-bottom: 56px;
+    }
+
+    /* ── Service Tiers ── */
+    #tiers { padding: 100px 0; background: var(--black); }
+
+    .tier {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 0;
+      border: 1px solid var(--border);
+      margin-bottom: 2px;
+      transition: border-color .3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tier::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 2px;
+      background: var(--gold);
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform .4s ease;
+    }
+
+    .tier:hover { border-color: rgba(201,168,76,0.35); }
+    .tier:hover::before { transform: scaleY(1); }
+
+    .tier-left {
+      padding: 48px 40px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tier-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      opacity: 0.5;
+      margin-bottom: 20px;
+    }
+
+    .tier-vehicle {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      letter-spacing: 0.06em;
+      color: var(--off-white);
+      line-height: 1.1;
+      margin-bottom: 28px;
+    }
+
+    .tier-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .tier-price sup {
+      font-size: 1.2rem;
+      opacity: 0.7;
+      vertical-align: super;
+    }
+
+    .tier-duration {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 300;
+      color: var(--text-dim);
+      margin-top: 6px;
+      letter-spacing: 0.06em;
+    }
+
+    .tier-right {
+      padding: 48px 48px;
+      background: var(--black);
+    }
+
+    .tier-right-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.55;
+      margin-bottom: 20px;
+    }
+
+    .tier-includes {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 32px;
+      margin-bottom: 36px;
+    }
+
+    .tier-includes li {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 300;
+      color: var(--off-white);
+      opacity: 0.6;
+      padding-left: 14px;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    .tier-includes li::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 9px;
+      width: 5px; height: 1px;
+      background: var(--gold);
+    }
+
+    .tier-book {
+      display: inline-block;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--black);
+      background: var(--gold);
+      padding: 12px 28px;
+      text-decoration: none;
+      transition: background .2s;
+    }
+    .tier-book:hover { background: var(--gold-bright); }
+
+    /* ── Add-ons ── */
+    #addons {
+      padding: 100px 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .addons-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      margin-top: 56px;
+    }
+
+    .addon-item {
+      background: var(--surface);
+      padding: 36px 32px;
+      transition: background .3s;
+    }
+    .addon-item:hover { background: #131313; }
+
+    .addon-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--off-white);
+      margin-bottom: 8px;
+    }
+
+    .addon-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+    }
+
+    .addon-note {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 300;
+      color: var(--text-dim);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* ── Hours ── */
+    #hours {
+      padding: 100px 0;
+      background: var(--black);
+      border-top: 1px solid var(--border);
+    }
+
+    .hours-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      background: var(--border);
+      margin-top: 56px;
+      max-width: 600px;
+    }
+
+    .hours-row {
+      background: var(--surface);
+      padding: 28px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hours-day {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--off-white);
+      opacity: 0.7;
+      letter-spacing: 0.06em;
+    }
+
+    .hours-time {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+
+    /* ── CTA ── */
+    #cta-banner {
+      padding: 100px 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .cta-headline {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      letter-spacing: 0.08em;
+      color: var(--off-white);
+      line-height: 1.05;
+      margin-bottom: 40px;
+    }
+
+    .cta-headline em { font-style: normal; color: var(--gold); }
+
+    .btn-gold {
+      display: inline-block;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--black);
+      background: var(--gold);
+      padding: 16px 44px;
+      text-decoration: none;
+      transition: background .2s, transform .2s;
+    }
+    .btn-gold:hover { background: var(--gold-bright); transform: translateY(-2px); }
+
+    /* ── Footer ── */
+    footer {
+      background: #060606;
+      border-top: 1px solid var(--border);
+      padding: 72px 0 40px;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1.5fr;
+      gap: 48px;
+      padding-bottom: 56px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .footer-brand-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .footer-brand-tag {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 300;
+      letter-spacing: 0.28em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .footer-brand-desc {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 300;
+      color: var(--text-dim);
+      line-height: 1.75;
+      max-width: 240px;
+    }
+
+    .footer-col-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.65;
+      margin-bottom: 18px;
+    }
+
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-links a {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 300;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .footer-links a:hover { color: var(--off-white); }
+
+    .footer-contact-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.55;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .footer-contact-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 300;
+      color: var(--text-dim);
+      text-decoration: none;
+      display: block;
+      margin-bottom: 14px;
+      transition: color .2s;
+    }
+    .footer-contact-value:hover { color: var(--off-white); }
+
+    .footer-hours {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 300;
+      color: var(--text-dim);
+      line-height: 1.9;
+    }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 28px;
+    }
+
+    .footer-copy {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      opacity: 0.5;
+    }
+
+    .footer-socials { display: flex; gap: 20px; }
+    .footer-socials a {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-decoration: none;
+      opacity: 0.5;
+      transition: opacity .2s, color .2s;
+    }
+    .footer-socials a:hover { opacity: 1; color: var(--gold); }
+
+    .reveal { opacity: 0; transform: translateY(28px); }
+
+    @media (max-width: 900px) {
+      #nav { padding: 20px 24px; }
+      .nav-links, .nav-book { display: none; }
+      .nav-hamburger { display: flex; }
+      .section-inner, .page-hero-inner { padding: 0 24px; }
+      .tier { grid-template-columns: 1fr; }
+      .tier-right { border-top: 1px solid var(--border); }
+      .tier-includes { grid-template-columns: 1fr; }
+      .addons-grid { grid-template-columns: 1fr 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 36px; }
+      .footer-bottom { flex-direction: column; gap: 14px; text-align: center; }
+    }
+
+    @media (max-width: 600px) {
+      .addons-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+      .hours-grid { grid-template-columns: 1fr; max-width: 100%; }
+      .page-hero { padding: 120px 0 60px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <div class="mobile-nav" id="mobileNav">
+    <a href="services.html">Services</a>
+    <a href="booking.html">Booking</a>
+    <a href="about.html">About</a>
+    <a href="https://apautoglow.setmore.com/book" target="_blank" rel="noopener noreferrer" class="mobile-book">Book Now</a>
+  </div>
+
+  <nav id="nav" aria-label="Main">
+    <a href="index.html" class="nav-logo">AP AutoGlow</a>
+    <ul class="nav-links">
+      <li><a href="services.html" class="active">Services</a></li>
+      <li><a href="booking.html">Booking</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <a href="https://apautoglow.setmore.com/book" target="_blank" rel="noopener noreferrer" class="nav-book">Book Now</a>
+    <button class="nav-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </nav>
+
+  <main>
+
+  <!-- Page Hero -->
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <div class="page-label">What We Offer</div>
+      <h1 class="page-title">Our Services</h1>
+      <p class="page-subtitle">Every detail package includes a full exterior hand wash and a complete interior clean — no shortcuts, no rush.</p>
+    </div>
+  </div>
+
+  <!-- Tiers -->
+  <section id="tiers">
+    <div class="section-inner">
+
+      <div class="tier reveal">
+        <div class="tier-left">
+          <div>
+            <div class="tier-num">Tier 01</div>
+            <div class="tier-vehicle">Small Cars<br>&amp; Sedans</div>
+          </div>
+          <div>
+            <div class="tier-price">$169<sup>.99</sup></div>
+            <div class="tier-duration">Duration: 2 hrs 30 min</div>
+          </div>
+        </div>
+        <div class="tier-right">
+          <div class="tier-right-label">Includes</div>
+          <ul class="tier-includes">
+            <li>Exterior hand wash</li>
+            <li>Interior vacuum &amp; shampoo</li>
+            <li>Seats, carpets &amp; mats</li>
+            <li>Dashboard &amp; vent cleaning</li>
+            <li>Door panel deep clean</li>
+            <li>Tire shine &amp; rim clean</li>
+            <li>Streak-free window cleaning inside &amp; out</li>
+          </ul>
+          <a href="https://apautoglow.setmore.com/book" target="_blank" rel="noopener noreferrer" class="tier-book">Book This Service</a>
+        </div>
+      </div>
+
+      <div class="tier reveal">
+        <div class="tier-left">
+          <div>
+            <div class="tier-num">Tier 02</div>
+            <div class="tier-vehicle">SUVs</div>
+          </div>
+          <div>
+            <div class="tier-price">$189<sup>.99</sup></div>
+            <div class="tier-duration">Duration: 2 hrs 50 min</div>
+          </div>
+        </div>
+        <div class="tier-right">
+          <div class="tier-right-label">Includes</div>
+          <ul class="tier-includes">
+            <li>Exterior hand wash</li>
+            <li>Interior deep cleaning &amp; shampoo</li>
+            <li>Seats, carpets &amp; mats</li>
+            <li>Dashboard &amp; vent cleaning</li>
+            <li>Door panel deep clean</li>
+            <li>Tire &amp; rim shine</li>
+            <li>Streak-free window cleaning inside &amp; out</li>
+          </ul>
+          <a href="https://apautoglow.setmore.com/book" target="_blank" rel="noopener noreferrer" class="tier-book">Book This Service</a>
+        </div>
+      </div>
+
+      <div class="tier reveal">
+        <div class="tier-left">
+          <div>
+            <div class="tier-num">Tier 03</div>
+            <div class="tier-vehicle">Minivans &amp;<br>Pickup Trucks</div>
+          </div>
+          <div>
+            <div class="tier-price">$209<sup>.99</sup></div>
+            <div class="tier-duration">Duration: 3 hrs</div>
+          </div>
+        </div>
+        <div class="tier-right">
+          <div class="tier-right-label">Includes</div>
+          <ul class="tier-includes">
+            <li>Full exterior hand wash</li>
+            <li>Interior deep clean &amp; shampoo</li>
+            <li>Seats, carpets &amp; mats</li>
+            <li>Dashboard &amp; vent detailing</li>
+            <li>Door panel deep clean</li>
+            <li>Tire shine &amp; rim cleaning</li>
+            <li>Streak-free window cleaning inside &amp; out</li>
+          </ul>
+          <a href="https://apautoglow.setmore.com/book" target="_blank" rel="noopener noreferrer" class="tier-book">Book This Service</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Add-ons -->
+  <section id="addons">
+    <div class="section-inner">
+      <div class="section-label">Extras</div>
+      <h2 class="section-title reveal">Add-On Services</h2>
+      <div class="addons-grid">
+        <div class="addon-item reveal">
+          <div class="addon-name">Pet Hair Removal</div>
+          <div class="addon-price">+$20 – $30</div>
+          <div class="addon-note">Sedans &amp; SUVs $20 · Minivans &amp; Trucks $30</div>
+        </div>
+        <div class="addon-item reveal">
+          <div class="addon-name">Engine Bay Detail</div>
+          <div class="addon-price">+$50</div>
+          <div class="addon-note">All vehicle types</div>
+        </div>
+        <div class="addon-item reveal">
+          <div class="addon-name">Extra Dirty / Heavily Soiled</div>
+          <div class="addon-price">+$25 – $50</div>
+          <div class="addon-note">Assessed on arrival</div>
+        </div>
+        <div class="addon-item reveal">
+          <div class="addon-name">Carpet &amp; Seat Shampooing</div>
+          <div class="addon-price">+$25 – $50</div>
+          <div class="addon-note">Deep extraction clean</div>
+        </div>
+        <div class="addon-item reveal">
+          <div class="addon-name">Leather Conditioning</div>
+          <div class="addon-price">+$15 – $30</div>
+          <div class="addon-note">Conditions and protects leather surfaces</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hours -->
+  <section id="hours">
+    <div class="section-inner">
+      <div class="section-label">Availability</div>
+      <h2 class="section-title reveal">Hours of Operation</h2>
+      <div class="hours-grid reveal">
+        <div class="hours-row">
+          <span class="hours-day">Monday – Friday</span>
+          <span class="hours-time">3PM – 8:30PM</span>
+        </div>
+        <div class="hours-row">
+          <span class="hours-day">Saturday – Sunday</span>
+          <span class="hours-time">10AM – 8:30PM</span>
+        </div>
+      </div>
+      <p style="margin-top:20px;font-family:'Outfit',sans-serif;font-size:0.68rem;font-weight:300;color:var(--text-dim);">All times Eastern. Service area: Whitby and surrounding Durham Region.</p>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta-banner">
+    <div class="section-inner">
+      <h2 class="cta-headline reveal">Ready to book your<br><em>detail?</em></h2>
+      <div class="reveal">
+        <a href="https://apautoglow.setmore.com/book" target="_blank" rel="noopener noreferrer" class="btn-gold">Book Now</a>
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="section-inner">
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand-name">AP AutoGlow</div>
+          <div class="footer-brand-tag">Passion · Precision · Perfection</div>
+          <p class="footer-brand-desc">Premium mobile car detailing serving Whitby and the Durham Region. To us, it's more than a job — it's what we love.</p>
+        </div>
+        <div>
+          <div class="footer-col-title">Navigate</div>
+          <ul class="footer-links">
+            <li><a href="services.html">Services</a></li>
+            <li><a href="booking.html">Booking</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="https://apautoglow.setmore.com/book" target="_blank" rel="noopener noreferrer">Book Now</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">Hours</div>
+          <div class="footer-hours">Mon – Fri<br>3:00 PM – 8:30 PM<br><br>Sat – Sun<br>10:00 AM – 8:30 PM</div>
+        </div>
+        <div>
+          <div class="footer-col-title">Contact</div>
+          <span class="footer-contact-label">Phone</span>
+          <a href="tel:+16478719929" class="footer-contact-value">+1 647 871 9929</a>
+          <span class="footer-contact-label">Email</span>
+          <a href="mailto:apcardetailing24@gmail.com" class="footer-contact-value">apcardetailing24@gmail.com</a>
+          <span class="footer-contact-label">Service Area</span>
+          <span class="footer-contact-value">Whitby &amp; Durham Region, ON</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="footer-copy">© 2026 AP AutoGlow. All rights reserved.</span>
+        <div class="footer-socials">
+          <a href="https://instagram.com/ap.autoglow" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://tiktok.com/@ap.car.detailing" target="_blank" rel="noopener noreferrer">TikTok</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    gsap.utils.toArray('.reveal').forEach((el, i) => {
+      gsap.to(el, {
+        opacity: 1, y: 0,
+        duration: 0.85,
+        ease: 'power2.out',
+        delay: (i % 3) * 0.12,
+        scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' }
+      });
+    });
+
+    const cursorDot  = document.getElementById('cursor');
+    const cursorRing = document.getElementById('cursor-ring');
+    let mx = -100, my = -100, rx = -100, ry = -100;
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursorDot.style.left = mx + 'px'; cursorDot.style.top = my + 'px';
+    });
+    (function loop() {
+      rx += (mx - rx) * 0.14; ry += (my - ry) * 0.14;
+      cursorRing.style.left = rx + 'px'; cursorRing.style.top = ry + 'px';
+      requestAnimationFrame(loop);
+    })();
+    document.querySelectorAll('a, button, .tier, .addon-item').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursorDot.classList.add('hovering'); cursorRing.classList.add('hovering'); });
+      el.addEventListener('mouseleave', () => { cursorDot.classList.remove('hovering'); cursorRing.classList.remove('hovering'); });
+    });
+
+    const hamburger = document.querySelector('.nav-hamburger');
+    const mobileNav = document.getElementById('mobileNav');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileNav.classList.toggle('open');
+      document.body.style.overflow = mobileNav.classList.contains('open') ? 'hidden' : '';
+    });
+    mobileNav.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => { hamburger.classList.remove('open'); mobileNav.classList.remove('open'); document.body.style.overflow = ''; });
+    });
+  </script>
+</body>
+</html>
+
+
+
+
